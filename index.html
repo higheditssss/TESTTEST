@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIGHEDITS | HORROR PORTFOLIO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --blood: #8b0000;
+            --red: #ff0000;
+            --black: #000000;
+            --dark-gray: #1a1a1a;
+            --text: #ffffff;
+            --text-dim: #666666;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: var(--black);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Background */
+        .bg-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .bg-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.15;
+            filter: grayscale(100%) contrast(1.2);
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 4%;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 900;
+            color: var(--red);
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 400;
+            color: var(--text-dim);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* Gallery */
+        .gallery {
+            position: relative;
+            padding: 4rem 4%;
+            z-index: 1;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .gallery-title {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 900;
+            color: var(--red);
+            margin-bottom: 1rem;
+        }
+
+        .gallery-subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: var(--text-dim);
+            font-weight: 400;
+            padding: 0 1rem;
+        }
+
+        .gallery-grid {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+            gap: 2rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            aspect-ratio: 16/9;
+            background: var(--dark-gray);
+            border: 2px solid var(--blood);
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            border-color: var(--red);
+            transform: translateY(-5px);
+        }
+
+        .gallery-item:active {
+            transform: scale(0.98);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(50%) contrast(1.1);
+            transition: all 0.3s ease;
+        }
+
+        .gallery-item:hover img {
+            filter: grayscale(0%) contrast(1.2);
+        }
+
+        .item-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.95), transparent);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .item-info,
+        .gallery-item:active .item-info {
+            transform: translateY(0);
+        }
+
+        .item-title {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            font-weight: 700;
+            color: var(--red);
+            margin-bottom: 0.5rem;
+        }
+
+        .item-date {
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        /* Footer */
+        footer {
+            position: relative;
+            padding: 3rem 4%;
+            text-align: center;
+            border-top: 2px solid var(--blood);
+            z-index: 1;
+        }
+
+        .footer-logo {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 900;
+            color: var(--red);
+            margin-bottom: 1rem;
+        }
+
+        .footer-text {
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            color: var(--text-dim);
+        }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.97);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 100%;
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .lightbox-content img {
+            max-width: 100%;
+            max-height: calc(100vh - 100px);
+            border: 3px solid var(--red);
+            object-fit: contain;
+        }
+
+        .lightbox-close {
+            position: static;
+            width: 50px;
+            height: 50px;
+            background: var(--red);
+            border: none;
+            color: var(--black);
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+            border-radius: 50%;
+        }
+
+        .lightbox-close:hover,
+        .lightbox-close:active {
+            background: var(--blood);
+            color: var(--text);
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 3rem 5%;
+                min-height: 80vh;
+            }
+
+            .gallery {
+                padding: 3rem 5%;
+            }
+
+            .gallery-header {
+                margin-bottom: 2rem;
+            }
+
+            .gallery-grid {
+                gap: 1.5rem;
+            }
+
+            .gallery-item {
+                border-width: 2px;
+            }
+
+            .item-info {
+                padding: 1rem;
+            }
+
+            footer {
+                padding: 2rem 5%;
+            }
+
+            .lightbox-content img {
+                max-height: calc(100vh - 80px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero {
+                padding: 2rem 4%;
+            }
+
+            .gallery {
+                padding: 2rem 4%;
+            }
+
+            .gallery-grid {
+                gap: 1rem;
+            }
+
+            .item-info {
+                padding: 0.8rem;
+            }
+        }
+
+        /* Touch Device Improvements */
+        @media (hover: none) and (pointer: coarse) {
+            .gallery-item:active {
+                border-color: var(--red);
+                transform: scale(0.98);
+            }
+
+            .gallery-item:active img {
+                filter: grayscale(0%) contrast(1.2);
+            }
+
+            .gallery-item:active .item-info {
+                transform: translateY(0);
+            }
+        }
+
+        /* Prevent text selection on mobile */
+        @media (max-width: 768px) {
+            * {
+                -webkit-tap-highlight-color: transparent;
+                -webkit-touch-callout: none;
+            }
+
+            img {
+                -webkit-user-select: none;
+                user-select: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background -->
+    <div class="bg-wrapper">
+        <img src="background/bg.webp" alt="Background">
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1 class="hero-title">HIGHEDITS</h1>
+        <p class="hero-subtitle">Horror Gaming</p>
+    </section>
+
+    <!-- Gallery -->
+    <section class="gallery">
+        <div class="gallery-header">
+            <h2 class="gallery-title">Portfolio</h2>
+            <p class="gallery-subtitle">Latest horror thumbnail designs</p>
+        </div>
+
+        <div class="gallery-grid">
+            <!-- Item 1 -->
+            <div class="gallery-item" onclick="openLightbox('images/a.png')">
+                <img src="images/a.png" alt="Horror Thumbnail">
+                <div class="item-info">
+                    <div class="item-title">Horror Game #1</div>
+                    <div class="item-date">2026</div>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="gallery-item" onclick="openLightbox('images/BISII.png')">
+                <img src="images/BISII.png" alt="Horror Thumbnail">
+                <div class="item-info">
+                    <div class="item-title">Horror Game #2</div>
+                    <div class="item-date">2026</div>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="gallery-item" onclick="openLightbox('images/bisi.png')">
+                <img src="images/bisi.png" alt="Horror Thumbnail">
+                <div class="item-info">
+                    <div class="item-title">Horror Game #3</div>
+                    <div class="item-date">2026</div>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="gallery-item" onclick="openLightbox('images/a.png')">
+                <img src="images/a.png" alt="Horror Thumbnail">
+                <div class="item-info">
+                    <div class="item-title">Horror Game #4</div>
+                    <div class="item-date">2026</div>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="gallery-item" onclick="openLightbox('images/BISII.png')">
+                <img src="images/BISII.png" alt="Horror Thumbnail">
+                <div class="item-info">
+                    <div class="item-title">Horror Game #5</div>
+                    <div class="item-date">2026</div>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="gallery-item" onclick="openLightbox('images/bisi.png')">
+                <img src="images/bisi.png" alt="Horror Thumbnail">
+                <div class="item-info">
+                    <div class="item-title">Horror Game #6</div>
+                    <div class="item-date">2026</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">HIGHEDITS</div>
+        <p class="footer-text">&copy; 2026 HIGHEDITS. All rights reserved.</p>
+    </footer>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+            <img src="" alt="Full size" id="lightbox-img">
+        </div>
+    </div>
+
+    <script>
+        function openLightbox(src) {
+            event.stopPropagation();
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // Touch support for mobile
+        let touchStartY = 0;
+        document.getElementById('lightbox').addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        });
+
+        document.getElementById('lightbox').addEventListener('touchend', (e) => {
+            const touchEndY = e.changedTouches[0].clientY;
+            if (Math.abs(touchStartY - touchEndY) < 10) {
+                closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html>
